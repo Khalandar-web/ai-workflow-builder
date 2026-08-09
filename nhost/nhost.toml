@@ -1,0 +1,5 @@
+[hasura]
+
+[hasura.settings]
+enableConsole = true
+corsDomain = ['*']
