@@ -1,0 +1,68 @@
+table:
+  schema: public
+  name: workflow_runs
+object_relationships:
+  - name: organization
+    using:
+      foreign_key_constraint_on: org_id
+  - name: workflow
+    using:
+      foreign_key_constraint_on: workflow_id
+array_relationships:
+  - name: step_runs
+    using:
+      foreign_key_constraint_on:
+        column: workflow_run_id
+        table:
+          schema: public
+          name: step_runs
+select_permissions:
+  - role: user
+    permission:
+      columns:
+        - id
+        - workflow_id
+        - org_id
+        - status
+        - trigger_type
+        - triggered_by
+        - input
+        - started_at
+        - completed_at
+        - created_at
+      filter:
+        organization:
+          members:
+            user_id:
+              _eq: X-Hasura-User-Id
+insert_permissions:
+  - role: user
+    permission:
+      check:
+        organization:
+          members:
+            _and:
+              - user_id:
+                  _eq: X-Hasura-User-Id
+              - role:
+                  _in:
+                    - owner
+                    - editor
+      columns:
+        - workflow_id
+        - org_id
+        - status
+        - trigger_type
+        - triggered_by
+        - input
+        - started_at
+update_permissions:
+  - role: user
+    permission:
+      columns:
+        - status
+        - started_at
+        - completed_at
+      filter: {}
+      check: {}
+      backend_only: true

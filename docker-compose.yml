@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: ai_workflow_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: nhost-postgres-password
+      POSTGRES_DB: default
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./nhost/migrations/default/1_init_schema/up.sql:/docker-entrypoint-initdb.d/10_init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d default"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  hasura:
+    image: hasura/graphql-engine:v2.38.0
+    container_name: ai_workflow_hasura
+    restart: always
+    ports:
+      - "1337:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      HASURA_GRAPHQL_DATABASE_URL: postgres://postgres:nhost-postgres-password@postgres:5432/default
+      HASURA_GRAPHQL_ENABLE_CONSOLE: "true"
+      HASURA_GRAPHQL_DEV_MODE: "true"
+      HASURA_GRAPHQL_ENABLED_LOG_TYPES: startup, http-log, webhook-log, websocket-log, query-log
+      HASURA_GRAPHQL_ADMIN_SECRET: nhost-admin-secret
+      HASURA_GRAPHQL_UNAUTHORIZED_ROLE: public
+      NHOST_FUNCTIONS_URL: http://host.docker.internal:3001
+      NHOST_ADMIN_SECRET: nhost-admin-secret
+      NHOST_WEBHOOK_SECRET: nhost-webhook-secret
+      NHOST_HASURA_URL: http://hasura:8080/v1/graphql
+
+volumes:
+  pgdata:

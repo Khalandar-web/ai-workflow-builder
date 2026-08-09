@@ -1,0 +1,15 @@
+[hasura]
+version = 'v2.38.0-ce'
+adminSecret = 'nhost-admin-secret'
+
+[hasura.settings]
+enableConsole = true
+corsDomain = ['*']
+
+[auth]
+[auth.method.emailPassword]
+enabled = true
+
+[auth.user.roles]
+allowed = ['user', 'me']
+default = 'user'

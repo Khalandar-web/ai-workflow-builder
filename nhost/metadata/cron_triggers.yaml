@@ -1,0 +1,14 @@
+- name: scheduled_workflow_trigger
+  webhook: '{{NHOST_FUNCTIONS_URL}}/cron/scheduled-trigger'
+  schedule: '* * * * *'
+  include_in_metadata: true
+  payload:
+    type: scheduled_check
+  headers:
+    - name: x-nhost-webhook-secret
+      value_from_env: NHOST_WEBHOOK_SECRET
+  retry_conf:
+    num_retries: 1
+    retry_interval_seconds: 10
+    timeout_seconds: 60
+  comment: 'Checks for scheduled workflows every minute'
