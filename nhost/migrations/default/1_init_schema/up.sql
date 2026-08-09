@@ -1,10 +1,3 @@
--- Ensure auth schema and auth.users stub table exist
-CREATE SCHEMA IF NOT EXISTS auth;
-CREATE TABLE IF NOT EXISTS auth.users (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  email TEXT UNIQUE,
-  display_name TEXT DEFAULT ''
-);
 
 -- organizations: with quota tracking
 CREATE TABLE public.organizations (
