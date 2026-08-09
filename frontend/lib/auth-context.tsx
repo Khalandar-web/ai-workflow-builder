@@ -2,8 +2,8 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 
-const HASURA_GRAPHQL_URL = "http://localhost:1337/v1/graphql";
-const ADMIN_SECRET = "nhost-admin-secret";
+const HASURA_GRAPHQL_URL = process.env.NEXT_PUBLIC_HASURA_GRAPHQL_URL || "http://localhost:1337/v1/graphql";
+const ADMIN_SECRET = process.env.NEXT_PUBLIC_HASURA_ADMIN_SECRET || "nhost-admin-secret";
 
 export interface User {
   id: string;
